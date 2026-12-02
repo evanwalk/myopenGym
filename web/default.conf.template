@@ -1,13 +1,21 @@
 # openGym — standalone web server: serves the static app AND proxies /api to the backend,
 # so the whole app lives on ONE origin (required for WebAuthn / passkeys).
+#
+# This is a TEMPLATE, not a finished config. nginx:alpine's entrypoint runs envsubst over
+# everything in /etc/nginx/templates/ before nginx starts, so ${API_UPSTREAM} is replaced with
+# a literal host:port at container start. That matters: a variable left in proxy_pass would
+# make nginx demand a `resolver`, and a hostname it cannot resolve at config-load time takes
+# the whole container down rather than failing one request. Substituting up front means the
+# same image works with Compose's `api` service name and with a Render internal hostname,
+# without either of them being baked in.
 server {
     listen 80;
     root /usr/share/nginx/html;
     index index.html;
 
-    # API → backend container
+    # API → backend container. Default is Compose's service name; see Dockerfile ENV.
     location /api/ {
-        proxy_pass http://api:3000;
+        proxy_pass http://${API_UPSTREAM};
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
