@@ -30,5 +30,10 @@
     "@vitejs/plugin-react": "^6.0.3",
     "vite": "^8.1.5",
     "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "semver@^5": "5.7.3",
+    "semver@^6": "6.3.2",
+    "semver": "7.8.6"
   }
 }
